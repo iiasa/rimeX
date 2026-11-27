@@ -345,13 +345,20 @@ def get_binned_isimip_records(warming_levels, variable, region, subregion, weigh
     return all_data
 
 
-def get_subregions(region):
+def get_subregions(region, weights=None):
     import pickle
     file = Path(f'{CONFIG["preprocessing.regional.masks_folder"]}/{region}/region_names.pkl')
     if file.exists():
         pkl = pickle.load(open(file, "rb"))
         return list(pkl)
-    else:
+    # no region_names.pkl: use the variables of the mask file, i.e. the subregion columns of the regional averages
+    from rimeX.preproc.regional_average import get_all_subregion
+    if weights is None:
+        weights = CONFIG["preprocessing.regional.weights"][0]
+    try:
+        return [s for s in get_all_subregion(region, weights) if s != region]
+    except Exception as error:
+        logger.warning(f"Could not read subregions of {region} from the {weights} mask file: {error}")
         return []
             # all_subregions = get_regional_averages_file(o.variable, o.model, o.experiment, o.region, o.weights).columns
 
@@ -363,7 +370,7 @@ def main():
     parser = argparse.ArgumentParser(epilog="""""", formatter_class=argparse.RawDescriptionHelpFormatter, parents=[config_parser, log_parser])
 
     group = parser.add_argument_group('Warming level matching')
-    group.add_argument("--running-mean-window", default=CONFIG["preprocessing.running_mean_window"], help="default: %(default)s years")
+    group.add_argument("--running-mean-window", default=CONFIG["preprocessing.running_mean_window"], help="default: %(default)s years",type=int)
     group.add_argument("--warming-level-file", default=None)
 
     group = parser.add_argument_group('Indicator variable')
@@ -402,7 +409,7 @@ def main():
     logger.info(f"Load warming level file {o.warming_level_file}")
     warming_levels = pd.read_csv(o.warming_level_file)
 
-    all_items = [(variable, region, subregion, weights, season) for variable, region, weights, season in product(o.indicator, o.region, o.weights, o.season) for subregion in [region]+(get_subregions(region) if o.all_subregions else [])]
+    all_items = [(variable, region, subregion, weights, season) for variable, region, weights, season in product(o.indicator, o.region, o.weights, o.season) for subregion in [region]+(get_subregions(region, weights) if o.all_subregions else [])]
     logger.info(f"Number of jobs (variables x region x subregion x weights x season): {len(all_items)}")
 
     if o.cpus is None or o.cpus < 2:

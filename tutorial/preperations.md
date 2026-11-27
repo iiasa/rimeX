@@ -9,6 +9,7 @@ This tutorial walks through the RIME-X workflow end to end, using a small exampl
 3. `003_preprocessing_quantilemaps.ipynb` -- building quantile maps that summarize the indicator's distribution across models and scenarios, by global warming level
 4. `004_emulations.ipynb` -- combining quantile maps with a GMT ensemble (from a simple climate model) to emulate the indicator's distribution over time, for a given scenario
 5. `005_run_FaIR.ipynb` -- generating your own GMT ensemble with FaIR, if you don't already have one from another SCM
+6. `006_sample_timeseries.ipynb` -- shows you how to sample spatially and temporally consistent timeseries from the rimeX distributions
 
 By the end, you'll have a working pipeline from raw climate model output to emulated indicator timeseries under a scenario of your choice.
 
